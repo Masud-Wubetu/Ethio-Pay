@@ -511,6 +511,108 @@ export function renderSandboxDashboardHtml(ctx: DashboardRenderContext): string 
       margin-bottom: 10px;
     }
 
+    /* Multi-Section Landing Content (Chapa-style scroll depth) */
+    .section-band {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 72px 28px;
+      border-top: 1px solid var(--border);
+    }
+    .section-eyebrow {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--green-dark);
+      margin-bottom: 10px;
+    }
+    .section-h2 {
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: var(--text);
+      margin-bottom: 12px;
+    }
+    .section-lead {
+      font-size: 16px;
+      color: var(--muted);
+      max-width: 660px;
+      margin-bottom: 36px;
+    }
+    .rails-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+    .rail-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+      transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
+    }
+    .rail-card:hover {
+      border-color: var(--green);
+      box-shadow: 0 12px 28px -10px rgba(15, 23, 42, 0.08);
+      transform: translateY(-2px);
+    }
+    .rail-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--green-soft);
+      color: var(--green-dark);
+      margin-bottom: 12px;
+    }
+    .rail-card h3 { font-size: 17px; font-weight: 700; margin-bottom: 6px; }
+    .rail-card p { font-size: 13.5px; color: var(--muted); margin-bottom: 16px; }
+    .rail-test-btn {
+      background: none;
+      border: none;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--green-dark);
+      cursor: pointer;
+      padding: 0;
+    }
+    .rail-test-btn:hover { text-decoration: underline; }
+
+    .split-feature {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 48px;
+      align-items: center;
+    }
+    .code-panel {
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 14px;
+      padding: 22px 24px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12.5px;
+      line-height: 1.65;
+      overflow-x: auto;
+      box-shadow: 0 20px 40px -15px rgba(15, 23, 42, 0.2);
+    }
+    .cta-banner {
+      max-width: 1120px;
+      margin: 0 auto 72px;
+      padding: 48px 40px;
+      background: linear-gradient(135deg, #052e16 0%, #0f172a 100%);
+      border-radius: 20px;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+    .cta-banner h2 { font-size: 28px; font-weight: 800; margin-bottom: 8px; }
+    .cta-banner p { color: #cbd5e1; font-size: 15px; max-width: 560px; }
+
     /* Chapa-style Dark Navy Footer */
     .footer {
       background: var(--navy);
@@ -555,6 +657,8 @@ export function renderSandboxDashboardHtml(ctx: DashboardRenderContext): string 
     @media (max-width: 960px) {
       .hero { grid-template-columns: 1fr; }
       .launcher { grid-template-columns: 1fr; }
+      .rails-grid { grid-template-columns: 1fr; }
+      .split-feature { grid-template-columns: 1fr; }
       .metrics-row { grid-template-columns: repeat(2, 1fr); }
       .panels-grid { grid-template-columns: 1fr; }
       .footer-inner { grid-template-columns: 1fr 1fr; }
@@ -723,6 +827,75 @@ export function renderSandboxDashboardHtml(ctx: DashboardRenderContext): string 
     </div>
   </section>
 
+  <section class="section-band" id="rails">
+    <div class="section-eyebrow">Unified Payment Network</div>
+    <h2 class="section-h2">One SDK. Every Ethiopian Rail.</h2>
+    <p class="section-lead">
+      Stop writing separate integrations for every bank and wallet. Ethio-Pay unifies 6 major Ethiopian payment providers behind one consistent API—so you can switch or combine rails with zero code rewrites.
+    </p>
+    <div class="rails-grid">
+      <div class="rail-card">
+        <span class="rail-badge">HMAC-SHA256</span>
+        <h3>Chapa</h3>
+        <p>Cards, mobile wallets, and refunds via Chapa's hosted checkout and verified webhooks.</p>
+        <button class="rail-test-btn" type="button" onclick="launchProvider('chapa')">Test Chapa checkout ↗</button>
+      </div>
+      <div class="rail-card">
+        <span class="rail-badge">RSA-2048 OAEP</span>
+        <h3>Telebirr</h3>
+        <p>Fabric H5 checkout and QueryOrder with automatic RSA-2048 encryption &amp; canonical signing.</p>
+        <button class="rail-test-btn" type="button" onclick="launchProvider('telebirr')">Test Telebirr checkout ↗</button>
+      </div>
+      <div class="rail-card">
+        <span class="rail-badge">Bank Direct</span>
+        <h3>CBE Birr</h3>
+        <p>Direct Commercial Bank of Ethiopia integration to eliminate 2%–3.5% aggregator fees.</p>
+        <button class="rail-test-btn" type="button" onclick="launchProvider('cbebirr')">Test CBE Birr checkout ↗</button>
+      </div>
+      <div class="rail-card">
+        <span class="rail-badge">PSO Rail</span>
+        <h3>ArifPay</h3>
+        <p>Licensed Payment System Operator checkout sessions and instant status verification.</p>
+        <button class="rail-test-btn" type="button" onclick="launchProvider('arifpay')">Test ArifPay checkout ↗</button>
+      </div>
+      <div class="rail-card">
+        <span class="rail-badge">Instant QR</span>
+        <h3>SantimPay</h3>
+        <p>Fast QR and direct bank checkout with normalized webhook event parsing.</p>
+        <button class="rail-test-btn" type="button" onclick="launchProvider('santimpay')">Test SantimPay checkout ↗</button>
+      </div>
+      <div class="rail-card">
+        <span class="rail-badge">Mobile Wallet</span>
+        <h3>Awash Birr</h3>
+        <p>Awash International Bank digital wallet checkout and transaction verification.</p>
+        <button class="rail-test-btn" type="button" onclick="launchProvider('awashbirr')">Test Awash Birr checkout ↗</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-band" id="reliability">
+    <div class="split-feature">
+      <div>
+        <div class="section-eyebrow">Zero-Downtime Architecture</div>
+        <h2 class="section-h2">Automatic Multi-Gateway Failover &amp; OTP Cascading</h2>
+        <p class="section-lead" style="margin-bottom:20px;">
+          If Chapa or Telebirr experiences a 500 outage or timeout during peak hours, Ethio-Pay automatically routes the checkout to your backup rail—and cascades OTP SMS across AfroMessage, GeeZ SMS, and Ethio Telecom.
+        </p>
+        <a class="hero-link" href="http://localhost:3000/docs">Explore failover &amp; SMS docs ↗</a>
+      </div>
+      <pre class="code-panel">const session = await payments.initialize({
+  provider: 'chapa',
+  fallbackProviders: ['telebirr', 'arifpay'],
+  amount: 350,
+  currency: 'ETB',
+  reference: \`ORD-\${Date.now()}\`,
+});
+
+// Constant-time OTP with automatic SMS failover
+await sms.sendOtp('0911234567', { length: 6 });</pre>
+    </div>
+  </section>
+
   <section class="workbench" id="workbench">
     <div class="workbench-inner">
       <div class="metrics-row">
@@ -851,6 +1024,19 @@ export function renderSandboxDashboardHtml(ctx: DashboardRenderContext): string 
     </div>
   </section>
 
+  <div style="padding: 56px 28px 0;">
+    <div class="cta-banner">
+      <div>
+        <h2>Ready to build with Ethio-Pay?</h2>
+        <p>Install <code>ethio-pay</code> on your backend and <code>@ethio-pay/client</code> in your browser app, or explore the interactive storefront and docs.</p>
+      </div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;">
+        <a class="btn-cta" href="http://localhost:3000/docs">Read Documentation</a>
+        <a class="btn-ghost" style="background:rgba(255,255,255,0.1);color:#fff;" href="http://localhost:3000/client-demo">Try Client SDK ↗</a>
+      </div>
+    </div>
+  </div>
+
   <footer class="footer">
     <div class="footer-inner">
       <div>
@@ -888,6 +1074,11 @@ export function renderSandboxDashboardHtml(ctx: DashboardRenderContext): string 
   </footer>
 
   <script>
+    async function launchProvider(provider) {
+      document.getElementById('hero-provider').value = provider;
+      await launchQuickCheckout();
+    }
+
     async function launchQuickCheckout() {
       const provider = document.getElementById('hero-provider').value;
       const res = await fetch('/api/sandbox/quick-checkout', {
