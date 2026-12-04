@@ -1,5 +1,8 @@
 import express, { type Request, type Response } from 'express';
 import crypto from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { EthiopianPayments, createIdempotencyMiddleware } from '@ethio-pay/core';
 import { ChapaAdapter } from '@ethio-pay/chapa';
 import { TelebirrAdapter } from '@ethio-pay/telebirr';
@@ -289,6 +292,86 @@ app.post('/api/checkout', async (req: Request, res: Response) => {
       message: err.message,
     });
   }
+});
+
+// Backend verification endpoint used by @ethio-pay/client verify() and pollStatus()
+app.get('/api/verify', async (req: Request, res: Response) => {
+  try {
+    const provider = String(req.query.provider || 'chapa').toLowerCase();
+    const reference = String(req.query.reference || '');
+    const status = await sdk.verify(provider, reference);
+    return res.json(status);
+  } catch (err: any) {
+    return res.status(400).json({
+      status: 'failed',
+      message: err.message,
+    });
+  }
+});
+
+// Serve compiled browser bundle of @ethio-pay/client
+app.get('/client-sdk.js', (_req: Request, res: Response) => {
+  const currentDir = path.dirname(fileURLToPath(import.meta.url));
+  const candidates = [
+    path.resolve(process.cwd(), 'packages/client/dist/index.js'),
+    path.resolve(currentDir, '../../../packages/client/dist/index.js'),
+    path.resolve(currentDir, '../../packages/client/dist/index.js'),
+  ];
+  const bundlePath = candidates.find((p) => fs.existsSync(p));
+  if (!bundlePath) {
+    return res.status(404).type('text/plain').send('@ethio-pay/client bundle not found. Run pnpm build.');
+  }
+  res.type('application/javascript');
+  return res.sendFile(bundlePath);
+});
+
+// Live Browser Demo powered directly by @ethio-pay/client
+app.get('/client-demo', (_req: Request, res: Response) => {
+  res.send(`
+    <!DOCTYPE html>
+    <html lang="en">
+      <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>@ethio-pay/client — Live Browser SDK Demo</title>
+        <style>
+          body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #f8fafc; min-height: 100vh; margin: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; }
+          .wrap { width: 100%; max-width: 460px; }
+          .badge { display: inline-block; background: rgba(56, 189, 248, 0.15); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.3); padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; margin-bottom: 12px; }
+          h1 { margin: 0 0 8px 0; font-size: 24px; }
+          p { margin: 0 0 20px 0; color: #94a3b8; font-size: 14px; line-height: 1.5; }
+          .back { margin-top: 16px; display: inline-block; color: #94a3b8; font-size: 13px; text-decoration: none; }
+          .back:hover { color: #fff; }
+        </style>
+      </head>
+      <body>
+        <div class="wrap">
+          <div class="badge">@ethio-pay/client v1.0.0</div>
+          <h1>Live Client SDK Widget</h1>
+          <p>Mounted directly in the browser using <code>EthioPayClient</code> and <code>renderPaymentWidget()</code>.</p>
+          <div id="ethio-pay-widget"></div>
+          <a class="back" href="/">← Back to Full Storefront Demo</a>
+        </div>
+        <script type="module">
+          import { EthioPayClient, renderPaymentWidget } from '/client-sdk.js';
+
+          const client = new EthioPayClient({ baseUrl: '/api' });
+
+          renderPaymentWidget('#ethio-pay-widget', {
+            client,
+            amount: 350,
+            currency: 'ETB',
+            customer: {
+              name: 'Abebe Bikila',
+              phoneNumber: '0911234567',
+              email: 'abebe@example.com'
+            },
+            redirect: true
+          });
+        </script>
+      </body>
+    </html>
+  `);
 });
 
 app.get('/success', (_req: Request, res: Response) => {
