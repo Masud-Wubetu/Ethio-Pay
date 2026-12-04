@@ -309,6 +309,21 @@ app.get('/api/verify', async (req: Request, res: Response) => {
   }
 });
 
+// Serve Developer Documentation Portal (docs/index.html)
+app.get('/docs', (_req: Request, res: Response) => {
+  const currentDir = path.dirname(fileURLToPath(import.meta.url));
+  const candidates = [
+    path.resolve(process.cwd(), 'docs/index.html'),
+    path.resolve(currentDir, '../../../docs/index.html'),
+    path.resolve(currentDir, '../../docs/index.html'),
+  ];
+  const docsPath = candidates.find((p) => fs.existsSync(p));
+  if (!docsPath) {
+    return res.status(404).type('text/plain').send('docs/index.html not found');
+  }
+  return res.sendFile(docsPath);
+});
+
 // Serve compiled browser bundle of @ethio-pay/client
 app.get('/client-sdk.js', (_req: Request, res: Response) => {
   const currentDir = path.dirname(fileURLToPath(import.meta.url));

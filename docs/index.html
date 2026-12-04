@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ethio-Pay Docs — Developer Portal, SDK Reference & API Guide</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #070a12;
+      --sidebar: #0b1120;
+      --surface: #111827;
+      --surface-2: #0f172a;
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #38bdf8;
+      --emerald: #10b981;
+      --indigo: #818cf8;
+      --amber: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      min-height: 100vh;
+      line-height: 1.65;
+    }
+    .flag-strip {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, #009A44 0%, #FED100 50%, #EF3340 100%);
+      z-index: 100;
+    }
+    .sidebar {
+      width: 280px;
+      flex-shrink: 0;
+      background: var(--sidebar);
+      border-right: 1px solid var(--border);
+      padding: 28px 20px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand-title {
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .version-pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.14);
+      color: var(--emerald);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+    .nav-group { margin-bottom: 22px; }
+    .nav-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #64748b;
+      margin-bottom: 8px;
+      padding-left: 10px;
+    }
+    .nav-link {
+      display: block;
+      padding: 8px 12px;
+      border-radius: 8px;
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 13.5px;
+      font-weight: 600;
+      transition: all 0.15s;
+    }
+    .nav-link:hover {
+      background: rgba(56, 189, 248, 0.08);
+      color: var(--text);
+    }
+    .main {
+      flex: 1;
+      max-width: 960px;
+      padding: 48px 56px 96px;
+    }
+    .hero {
+      background: radial-gradient(circle at top right, rgba(56, 189, 248, 0.12), transparent 55%), var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 36px;
+      margin-bottom: 40px;
+    }
+    .hero-eyebrow {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--primary);
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+    h1 {
+      font-size: 36px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      margin-bottom: 12px;
+    }
+    .hero p {
+      color: var(--muted);
+      font-size: 16px;
+      max-width: 720px;
+      margin-bottom: 22px;
+    }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 12px; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      text-decoration: none;
+      transition: opacity 0.15s;
+    }
+    .btn:hover { opacity: 0.9; }
+    .btn-primary { background: #2563eb; color: #fff; }
+    .btn-secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+
+    section { margin-bottom: 52px; scroll-margin-top: 24px; }
+    h2 {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    h3 { font-size: 17px; font-weight: 700; margin: 22px 0 8px; color: #e2e8f0; }
+    p { color: var(--muted); margin-bottom: 14px; font-size: 14.5px; }
+    ul { margin: 8px 0 16px 20px; color: var(--muted); font-size: 14.5px; }
+    li { margin-bottom: 6px; }
+    code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12.5px;
+      background: rgba(148, 163, 184, 0.12);
+      padding: 2px 6px;
+      border-radius: 5px;
+      color: #e2e8f0;
+    }
+    pre {
+      background: #090d16;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      overflow-x: auto;
+      margin: 12px 0 20px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      line-height: 1.55;
+      color: #cbd5e1;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin: 18px 0;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+    .card-title { font-weight: 700; font-size: 15px; margin-bottom: 6px; color: var(--text); }
+    .card-sub { font-size: 13px; color: var(--muted); }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 14px 0 22px;
+      font-size: 13.5px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    th, td {
+      padding: 12px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+    th {
+      background: rgba(255, 255, 255, 0.03);
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+    td { color: #cbd5e1; }
+    .callout {
+      background: rgba(56, 189, 248, 0.07);
+      border-left: 3px solid var(--primary);
+      border-radius: 0 12px 12px 0;
+      padding: 14px 18px;
+      margin: 16px 0;
+      font-size: 13.5px;
+      color: #cbd5e1;
+    }
+    @media (max-width: 900px) {
+      body { flex-direction: column; }
+      .sidebar { width: 100%; height: auto; position: static; }
+      .main { padding: 28px 20px 64px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="flag-strip"></div>
+
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand-title">Ethio-Pay Docs</span>
+      <span class="version-pill">v1.0.0</span>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-label">Getting Started</div>
+      <a class="nav-link" href="#overview">Overview & Architecture</a>
+      <a class="nav-link" href="#quickstart">Get Started (5 Min)</a>
+      <a class="nav-link" href="#client-sdk">Browser Client SDK</a>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-label">Core Infrastructure</div>
+      <a class="nav-link" href="#failover">Multi-Gateway Failover</a>
+      <a class="nav-link" href="#sms-otp">Unified SMS & OTP</a>
+      <a class="nav-link" href="#webhooks">Webhooks & Security</a>
+      <a class="nav-link" href="#sandbox">Offline Sandbox & CLI</a>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-label">Platform & Business</div>
+      <a class="nav-link" href="#versioning">Versioning & Packages</a>
+      <a class="nav-link" href="#revenue">Revenue & Cost Savings</a>
+      <a class="nav-link" href="#resources">Developer Resources</a>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="hero">
+      <span class="hero-eyebrow">Developer Documentation • v1.0.0</span>
+      <h1>The Reliability &amp; DX Layer for Ethiopian Commerce</h1>
+      <p>
+        Unify Chapa, Telebirr, CBE Birr, ArifPay, SantimPay, Awash Birr, and Ethiopian SMS/OTP gateways under one strongly-typed TypeScript SDK—with zero-downtime failover, embedded browser checkout, and a 100% offline sandbox.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="#quickstart">Get Started →</a>
+        <a class="btn btn-secondary" href="https://github.com/Masud-Wubetu/Ethio-Pay" target="_blank" rel="noopener">GitHub Repository</a>
+        <a class="btn btn-secondary" href="https://www.npmjs.com/package/ethio-pay" target="_blank" rel="noopener">NPM Registry</a>
+      </div>
+    </div>
+
+    <section id="overview">
+      <h2>Overview &amp; Architecture</h2>
+      <p>
+        Payment aggregators solve transaction collection, not developer reliability. Ethio-Pay sits between your application and Ethiopian financial rails so you never rewrite checkout code when adding banks or lose sales during gateway outages.
+      </p>
+      <div class="grid-3">
+        <div class="card">
+          <div class="card-title">6 Payment Rails</div>
+          <div class="card-sub">Chapa, Telebirr (Fabric H5/RSA), CBE Birr, ArifPay, SantimPay, and Awash Birr through one interface.</div>
+        </div>
+        <div class="card">
+          <div class="card-title">3 SMS &amp; OTP Gateways</div>
+          <div class="card-sub">AfroMessage, GeeZ SMS, and Ethio Telecom with automatic cascading failover and timing-safe OTP verification.</div>
+        </div>
+        <div class="card">
+          <div class="card-title">Browser + Server SDKs</div>
+          <div class="card-sub">Zero-dependency <code>@ethio-pay/client</code> checkout modal for frontends + <code>ethio-pay</code> for Node.js/Next.js backends.</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="quickstart">
+      <h2>Get Started (5-Minute Integration)</h2>
+      <h3>1. Install Server &amp; Client Packages</h3>
+      <pre><code># Backend (Node.js / Express / Next.js Route Handlers)
+npm install ethio-pay
+
+# Frontend (React / Next.js Client Components / Vue / Vanilla JS)
+npm install @ethio-pay/client</code></pre>
+
+      <h3>2. Initialize Unified Backend Client</h3>
+      <pre><code>import {
+  EthiopianPayments,
+  ChapaAdapter,
+  TelebirrAdapter,
+  CbeBirrAdapter,
+} from 'ethio-pay';
+
+export const payments = new EthiopianPayments({
+  providers: [
+    new ChapaAdapter({
+      secretKey: process.env.CHAPA_SECRET_KEY!,
+      secretHash: process.env.CHAPA_SECRET_HASH!,
+    }),
+    new TelebirrAdapter({
+      appId: process.env.TELEBIRR_APP_ID!,
+      appKey: process.env.TELEBIRR_APP_KEY!,
+      shortCode: process.env.TELEBIRR_SHORT_CODE!,
+      publicKey: process.env.TELEBIRR_PUBLIC_KEY!,
+      privateKey: process.env.TELEBIRR_PRIVATE_KEY!,
+    }),
+    new CbeBirrAdapter({
+      tillCode: process.env.CBEBIRR_TILL_CODE!,
+      apiKey: process.env.CBEBIRR_API_KEY!,
+    }),
+  ],
+  defaultFallbackProviders: ['telebirr', 'cbebirr'],
+});</code></pre>
+    </section>
+
+    <section id="client-sdk">
+      <h2>Browser Client SDK (<code>@ethio-pay/client</code>)</h2>
+      <p>
+        <code>@ethio-pay/client</code> is 100% browser-safe (zero Node.js dependencies like <code>node:crypto</code>), supports automatic retries and timeouts, and ships an embedded Stripe-style Checkout Modal + Payment Element.
+      </p>
+      <pre><code>import { EthioPayClient, renderPaymentWidget } from '@ethio-pay/client';
+
+const client = new EthioPayClient({ baseUrl: '/api' });
+
+// Option A: Drop-in Payment Element + Embedded Checkout Modal
+renderPaymentWidget('#checkout-container', {
+  client,
+  amount: 350,
+  currency: 'ETB',
+  mode: 'modal', // 'modal' | 'popup' | 'redirect'
+  collectPhone: true,
+  onSuccess: (status) => console.log('Paid!', status),
+});
+
+// Option B: Programmatic API
+const session = await client.checkout({
+  provider: 'telebirr',
+  amount: 350,
+  mode: 'modal',
+});</code></pre>
+    </section>
+
+    <section id="failover">
+      <h2>Multi-Gateway Failover</h2>
+      <p>
+        If a primary provider returns a <code>5xx</code> error or times out, <code>EthiopianPayments.initialize()</code> automatically cascades to your configured <code>fallbackProviders</code> in order. Validation errors (such as invalid amount) fail fast without cascading.
+      </p>
+      <pre><code>const session = await payments.initialize({
+  provider: 'chapa',
+  fallbackProviders: ['telebirr', 'arifpay'],
+  amount: 500,
+  currency: 'ETB',
+  reference: `ORD-${Date.now()}`,
+});</code></pre>
+    </section>
+
+    <section id="sms-otp">
+      <h2>Unified SMS &amp; OTP Engine (<code>@ethio-pay/sms</code>)</h2>
+      <p>
+        Never lose a customer checkout due to a dropped OTP. <code>EthiopianSms</code> cascades across AfroMessage, GeeZ SMS, and Ethio Telecom, and verifies codes using constant-time comparison (<code>crypto.timingSafeEqual</code>) with single-use invalidation.
+      </p>
+      <pre><code>import { EthiopianSms, AfroMessageAdapter, GeezSmsAdapter } from 'ethio-pay';
+
+const sms = new EthiopianSms({
+  providers: [
+    new AfroMessageAdapter({ token: process.env.AFROMESSAGE_TOKEN!, senderId: 'EthioPay' }),
+    new GeezSmsAdapter({ token: process.env.GEEZSMS_TOKEN! }),
+  ],
+});
+
+await sms.sendOtp('0911234567', { length: 6, ttlSeconds: 300 });
+const isValid = sms.verifyOtp('0911234567', '123456');</code></pre>
+    </section>
+
+    <section id="webhooks">
+      <h2>Webhooks, Idempotency &amp; Security</h2>
+      <ul>
+        <li><strong>Signature Verification:</strong> Constant-time HMAC-SHA256 (Chapa, CBE Birr, ArifPay, SantimPay, Awash Birr) and RSA-SHA256 (Telebirr).</li>
+        <li><strong>Idempotency Guards:</strong> <code>InMemoryIdempotencyStore</code> for single instances and <code>RedisIdempotencyStore</code> for horizontally-scaled production clusters.</li>
+        <li><strong>Framework Support:</strong> <code>createIdempotencyMiddleware()</code> for Express and <code>handleWebWebhook()</code> for Next.js App Router (<code>route.ts</code>).</li>
+      </ul>
+    </section>
+
+    <section id="sandbox">
+      <h2>Offline Sandbox &amp; CLI</h2>
+      <p>
+        Develop and test every payment rail and SMS gateway locally without waiting weeks for bank merchant credentials:
+      </p>
+      <pre><code># Run full local sandbox + demo storefront + Client SDK widget
+pnpm run demo
+
+# Or run the sandbox CLI standalone
+npx ethio-pay-sandbox --port 4040 --target http://localhost:3000/api/webhooks/chapa</code></pre>
+      <div class="callout">
+        The Sandbox includes a live Webhook Inspector, one-click Replay, and a Security Attack Lab (tampered signatures + 3,000ms latency injection).
+      </div>
+    </section>
+
+    <section id="versioning">
+      <h2>Versioning &amp; Package Matrix</h2>
+      <p>
+        Ethio-Pay follows <strong>Semantic Versioning (SemVer)</strong>. Breaking API changes only occur in major releases (<code>2.0.0</code>). All workspace packages are aligned at <strong><code>1.0.0</code></strong>:
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th>Package</th>
+            <th>Version</th>
+            <th>Runtime</th>
+            <th>Purpose</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><code>ethio-pay</code></td><td>1.0.0</td><td>Node.js ≥ 20</td><td>All-in-one server SDK</td></tr>
+          <tr><td><code>@ethio-pay/client</code></td><td>1.0.0</td><td>Browser / ESM</td><td>Checkout modal, widget, polling &amp; OTP client</td></tr>
+          <tr><td><code>@ethio-pay/core</code></td><td>1.0.0</td><td>Node.js ≥ 20</td><td>Failover engine, Redis idempotency, webhooks</td></tr>
+          <tr><td><code>@ethio-pay/sms</code></td><td>1.0.0</td><td>Node.js ≥ 20</td><td>AfroMessage, GeeZ SMS, Ethio Telecom + OTP</td></tr>
+          <tr><td><code>@ethio-pay/sandbox</code></td><td>1.0.0</td><td>Node.js ≥ 20</td><td>Offline simulator &amp; Security Attack Lab</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="revenue">
+      <h2>Revenue, Cost Optimization &amp; Business Value</h2>
+      <h3>For Ethiopian Merchants (Direct Cost Savings)</h3>
+      <ul>
+        <li><strong>Eliminate 2%–3.5% Aggregator Fees:</strong> Start on Chapa or ArifPay on day one, then switch high-volume traffic directly to CBE Birr or Telebirr with <strong>zero application code rewrites</strong>.</li>
+        <li><strong>Recover Lost Sales:</strong> Automatic multi-gateway failover prevents abandoned carts during peak evening or holiday bank outages.</li>
+      </ul>
+      <h3>Ethio-Pay Open-Core Revenue Model</h3>
+      <ul>
+        <li><strong>Open-Source Core (MIT):</strong> Free SDKs and local sandbox to maximize developer adoption across Ethiopia.</li>
+        <li><strong>Managed Cloud Proxy (SaaS):</strong> Hosted webhook retry queues, least-cost fee routing, real-time analytics, and multi-region Redis idempotency.</li>
+        <li><strong>Enterprise SLA:</strong> Dedicated integration &amp; compliance support for banks, universities, and high-volume marketplaces.</li>
+      </ul>
+    </section>
+
+    <section id="resources">
+      <h2>Developer Resources</h2>
+      <ul>
+        <li><strong>Source Code:</strong> <a href="https://github.com/Masud-Wubetu/Ethio-Pay" style="color:var(--primary)">github.com/Masud-Wubetu/Ethio-Pay</a></li>
+        <li><strong>Environment Template:</strong> <code>.env.example</code> in repository root</li>
+        <li><strong>Security Policy:</strong> <code>SECURITY.md</code> (RSA-2048, timing-safe checks, replay protection)</li>
+        <li><strong>Changelog:</strong> <code>CHANGELOG.md</code></li>
+        <li><strong>Contributing Guide:</strong> <code>CONTRIBUTING.md</code></li>
+      </ul>
+    </section>
+  </main>
+</body>
+</html>

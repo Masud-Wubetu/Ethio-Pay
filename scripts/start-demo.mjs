@@ -31,6 +31,7 @@ ${CYAN}│   🚀  ${BOLD}Ethio-Pay Multi-Provider Demo Store Active!${RESET}${C
 ${CYAN}│                                                           │${RESET}
 ${CYAN}│   • Demo Storefront:   ${BOLD}${GREEN}http://localhost:3000${RESET}${CYAN}              │${RESET}
 ${CYAN}│   • Client SDK Widget: ${BOLD}${GREEN}http://localhost:3000/client-demo${RESET}${CYAN}  │${RESET}
+${CYAN}│   • Developer Docs:    ${BOLD}${GREEN}http://localhost:3000/docs${RESET}${CYAN}         │${RESET}
 ${CYAN}│   • Sandbox Gateway:   http://localhost:4040              │${RESET}
 ${CYAN}│   • Webhook Inspector: http://localhost:4040              │${RESET}
 ${CYAN}│                                                           │${RESET}
