@@ -1,0 +1,57 @@
+{
+  "name": "@ethio-pay/client",
+  "version": "1.0.0",
+  "description": "Zero-dependency browser & frontend Client SDK for Ethio-Pay (React, Next.js, Vue, Vanilla JS)",
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Masud-Wubetu/Ethio-Pay.git",
+    "directory": "packages/client"
+  },
+  "keywords": [
+    "ethio-pay",
+    "ethiopia",
+    "payment",
+    "client",
+    "frontend",
+    "sdk",
+    "browser",
+    "react",
+    "nextjs",
+    "chapa",
+    "telebirr",
+    "cbebirr"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    }
+  },
+  "scripts": {
+    "build": "tsup src/index.ts --format cjs,esm --dts",
+    "dev": "tsup src/index.ts --format cjs,esm --dts --watch",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "tsup": "^8.0.2",
+    "typescript": "^5.4.0"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
+
