@@ -306,8 +306,9 @@
     /* Main Content Area */
     .content {
       flex: 1;
-      max-width: 900px;
-      margin: 0 auto;
+      width: 100%;
+      max-width: 1120px;
+      margin: 0;
       padding: 40px 56px 96px;
     }
     .page-header { margin-bottom: 28px; }
@@ -674,19 +675,53 @@ renderPaymentWidget('#checkout', { client, amount: 350, currency: 'ETB', mode: '
         pages: {
           rails: {
             title: 'Supported Payment Rails',
-            desc: 'One unified interface across 6 Ethiopian payment aggregators, wallets, and banks.',
+            desc: 'One unified interface across 6 Ethiopian payment aggregators, mobile wallets, and direct bank APIs.',
             body: `
-              <table>
-                <thead><tr><th>Provider</th><th>Package</th><th>Auth / Security</th><th>Capabilities</th></tr></thead>
-                <tbody>
-                  <tr><td>Chapa</td><td><code>@ethio-pay/chapa</code></td><td>Bearer + HMAC-SHA256</td><td>Init, Verify, Refund, Webhooks</td></tr>
-                  <tr><td>Telebirr</td><td><code>@ethio-pay/telebirr</code></td><td>RSA-2048 OAEP &amp; SHA256</td><td>Fabric H5, QueryOrder, Webhooks</td></tr>
-                  <tr><td>CBE Birr</td><td><code>@ethio-pay/cbebirr</code></td><td>API Key + HMAC-SHA256</td><td>Direct Bank Checkout &amp; Verify</td></tr>
-                  <tr><td>ArifPay</td><td><code>@ethio-pay/arifpay</code></td><td>API Key + HMAC-SHA256</td><td>PSO Session Checkout &amp; Verify</td></tr>
-                  <tr><td>SantimPay</td><td><code>@ethio-pay/santimpay</code></td><td>Bearer + HMAC-SHA256</td><td>Instant QR &amp; Direct Debit</td></tr>
-                  <tr><td>Awash Birr</td><td><code>@ethio-pay/awashbirr</code></td><td>PassKey + HMAC-SHA256</td><td>Mobile Wallet Checkout &amp; Verify</td></tr>
-                </tbody>
-              </table>
+              <div class="prose">
+                <p>Ethio-Pay standardizes initialization, verification, refunds, and webhook signature checks across every major Ethiopian payment network. Switch rails or combine them for failover without changing your business logic.</p>
+                <table>
+                  <thead><tr><th>Provider</th><th>Package</th><th>Auth / Signature</th><th>Supported Operations</th></tr></thead>
+                  <tbody>
+                    <tr><td>Chapa</td><td><code>@ethio-pay/chapa</code></td><td>Bearer + HMAC-SHA256</td><td>Initialize, Verify, Refund, Webhooks</td></tr>
+                    <tr><td>Telebirr</td><td><code>@ethio-pay/telebirr</code></td><td>RSA-2048 OAEP &amp; SHA256</td><td>Fabric H5, QueryOrder, Webhooks</td></tr>
+                    <tr><td>CBE Birr</td><td><code>@ethio-pay/cbebirr</code></td><td>API Key + HMAC-SHA256</td><td>Direct Bank Checkout, Verify, Webhooks</td></tr>
+                    <tr><td>ArifPay</td><td><code>@ethio-pay/arifpay</code></td><td>API Key + HMAC-SHA256</td><td>PSO Session Checkout, Verify, Webhooks</td></tr>
+                    <tr><td>SantimPay</td><td><code>@ethio-pay/santimpay</code></td><td>Bearer + HMAC-SHA256</td><td>Instant QR, Direct Debit, Verify, Webhooks</td></tr>
+                    <tr><td>Awash Birr</td><td><code>@ethio-pay/awashbirr</code></td><td>PassKey + HMAC-SHA256</td><td>Mobile Wallet Checkout, Verify, Webhooks</td></tr>
+                  </tbody>
+                </table>
+
+                <h3>Unified Request &amp; Response Contract</h3>
+                <p>Every adapter accepts the exact same <code>InitRequest</code> and returns a normalized <code>PaymentSession</code>:</p>
+                <pre><code>const session = await payments.initialize({
+  provider: 'telebirr', // 'chapa' | 'telebirr' | 'cbebirr' | 'arifpay' | 'santimpay' | 'awashbirr'
+  amount: 350,
+  currency: 'ETB',
+  reference: \`ORD-\${Date.now()}\`,
+  description: 'Yirgacheffe Coffee 500g',
+  customer: {
+    name: 'Abebe Bikila',
+    email: 'abebe@example.com',
+    phoneNumber: '0911234567',
+  },
+  returnUrl: 'https://myapp.et/orders/success',
+  callbackUrl: 'https://myapp.et/api/webhooks/telebirr',
+});
+
+// Normalized PaymentSession
+// {
+//   provider: 'telebirr',
+//   reference: 'ORD-1796345211',
+//   checkoutUrl: 'https://...',
+//   status: 'PENDING'
+// }</code></pre>
+
+                <h3>Verifying Transactions</h3>
+                <pre><code>const status = await payments.verify('telebirr', session.reference);
+if (status.status === 'SUCCEEDED') {
+  // Fulfill customer order
+}</code></pre>
+              </div>
             `,
           },
           failover: {
@@ -740,19 +775,34 @@ renderPaymentWidget('#checkout', { client, amount: 350, currency: 'ETB', mode: '
             desc: 'Zero-dependency frontend SDK safe for React, Next.js ("use client"), Vue, and Vanilla JS.',
             body: `
               <div class="prose">
-                <p><code>@ethio-pay/client</code> never imports Node.js-only APIs like <code>node:crypto</code>, so it bundles cleanly in Vite, Webpack, and Next.js App Router client components.</p>
+                <p><code>@ethio-pay/client</code> never imports Node.js-only APIs like <code>node:crypto</code> or <code>ioredis</code>, so it bundles cleanly in Vite, Webpack, and Next.js App Router client components.</p>
+                <h3>Installation</h3>
+                <pre><code>npm install @ethio-pay/client</code></pre>
+                <h3>Configuration Options</h3>
+                <table>
+                  <thead><tr><th>Option</th><th>Type</th><th>Default</th><th>Description</th></tr></thead>
+                  <tbody>
+                    <tr><td><code>baseUrl</code></td><td><code>string</code></td><td><code>'/api'</code></td><td>Base URL for your backend payment endpoints</td></tr>
+                    <tr><td><code>checkoutPath</code></td><td><code>string</code></td><td><code>'/checkout'</code></td><td>POST route that calls <code>payments.initialize()</code></td></tr>
+                    <tr><td><code>verifyPath</code></td><td><code>string</code></td><td><code>'/verify'</code></td><td>GET route that calls <code>payments.verify()</code></td></tr>
+                    <tr><td><code>timeoutMs</code></td><td><code>number</code></td><td><code>15000</code></td><td>Per-request abort timeout in milliseconds</td></tr>
+                    <tr><td><code>maxRetries</code></td><td><code>number</code></td><td><code>1</code></td><td>Automatic retries on transient 5xx / network errors</td></tr>
+                  </tbody>
+                </table>
+                <h3>Programmatic Checkout</h3>
                 <pre><code>import { EthioPayClient } from '@ethio-pay/client';
 
 const client = new EthioPayClient({
   baseUrl: '/api',
-  timeoutMs: 15000,
-  maxRetries: 1,
+  headers: { Authorization: \`Bearer \${userToken}\` },
 });
 
 const session = await client.checkout({
   provider: 'telebirr',
+  fallbackProviders: ['chapa', 'arifpay'],
   amount: 350,
-  mode: 'modal',
+  customer: { name: 'Abebe Bikila', phoneNumber: '0911234567' },
+  mode: 'modal', // 'modal' | 'popup' | 'redirect'
 });</code></pre>
                 <p><a class="feature-link" href="/client-demo">Open interactive /client-demo →</a></p>
               </div>
