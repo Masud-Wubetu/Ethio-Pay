@@ -361,12 +361,20 @@ app.get('/client-demo', (_req: Request, res: Response) => {
             client,
             amount: 350,
             currency: 'ETB',
+            theme: 'dark',
+            mode: 'modal',
+            collectPhone: true,
             customer: {
               name: 'Abebe Bikila',
               phoneNumber: '0911234567',
               email: 'abebe@example.com'
             },
-            redirect: true
+            onSuccess: (result) => {
+              console.log('Ethio-Pay Client SDK Payment Confirmed:', result);
+            },
+            onError: (err) => {
+              console.error('Ethio-Pay Client SDK Error:', err);
+            }
           });
         </script>
       </body>

@@ -1,7 +1,10 @@
+import { openCheckoutModal } from './modal.js';
 import type {
   ClientCheckoutRequest,
   ClientCheckoutSession,
   ClientPaymentStatus,
+  EthioPayClientErrorCode,
+  EthioPayClientEventMap,
   EthioPayClientOptions,
   PaymentState,
   PollStatusOptions,
@@ -17,22 +20,29 @@ const TERMINAL_STATES: ReadonlySet<PaymentState> = new Set([
 ]);
 
 /**
- * Error thrown by EthioPayClient when a backend request fails.
+ * Typed error thrown by EthioPayClient when validation, network, timeout, or backend calls fail.
  */
 export class EthioPayClientError extends Error {
+  public readonly code: EthioPayClientErrorCode;
   public readonly status?: number;
   public readonly details?: unknown;
 
-  constructor(message: string, status?: number, details?: unknown) {
+  constructor(
+    message: string,
+    code: EthioPayClientErrorCode = 'SERVER_ERROR',
+    status?: number,
+    details?: unknown
+  ) {
     super(message);
     this.name = 'EthioPayClientError';
+    this.code = code;
     this.status = status;
     this.details = details;
   }
 }
 
 /**
- * Browser-safe frontend SDK for interacting with an Ethio-Pay backend.
+ * Resilient, event-driven browser SDK for Ethio-Pay (comparable to @stripe/stripe-js).
  */
 export class EthioPayClient {
   private readonly baseUrl: string;
@@ -41,7 +51,10 @@ export class EthioPayClient {
   private readonly otpSendPath: string;
   private readonly otpVerifyPath: string;
   private readonly headers: Record<string, string>;
+  private readonly timeoutMs: number;
+  private readonly maxRetries: number;
   private readonly fetchImpl: typeof fetch;
+  private readonly listeners = new Map<keyof EthioPayClientEventMap, Set<(payload: any) => void>>();
 
   constructor(options: EthioPayClientOptions = {}) {
     this.baseUrl = (options.baseUrl ?? '/api').replace(/\/+$/, '');
@@ -50,64 +63,198 @@ export class EthioPayClient {
     this.otpSendPath = options.otpSendPath ?? '/otp/send';
     this.otpVerifyPath = options.otpVerifyPath ?? '/otp/verify';
     this.headers = options.headers ?? {};
+    this.timeoutMs = options.timeoutMs ?? 15000;
+    this.maxRetries = options.maxRetries ?? 1;
     this.fetchImpl = options.fetchImpl ?? globalThis.fetch.bind(globalThis);
   }
 
-  private async requestJson<T>(path: string, init: RequestInit): Promise<T> {
-    const url = `${this.baseUrl}${path.startsWith('/') ? path : `/${path}`}`;
-    const response = await this.fetchImpl(url, {
-      ...init,
-      headers: {
-        'Content-Type': 'application/json',
-        ...this.headers,
-        ...(init.headers as Record<string, string> | undefined),
-      },
-    });
+  public on<K extends keyof EthioPayClientEventMap>(
+    event: K,
+    listener: (payload: EthioPayClientEventMap[K]) => void
+  ): () => void {
+    const set = this.listeners.get(event) ?? new Set();
+    set.add(listener as (payload: any) => void);
+    this.listeners.set(event, set);
+    return () => this.off(event, listener);
+  }
 
-    const data = (await response.json().catch(() => ({}))) as Record<string, unknown>;
-    if (!response.ok) {
-      const msg = typeof data.message === 'string' ? data.message : `Request failed (${response.status})`;
-      throw new EthioPayClientError(msg, response.status, data);
+  public off<K extends keyof EthioPayClientEventMap>(
+    event: K,
+    listener: (payload: EthioPayClientEventMap[K]) => void
+  ): void {
+    this.listeners.get(event)?.delete(listener as (payload: any) => void);
+  }
+
+  private emit<K extends keyof EthioPayClientEventMap>(
+    event: K,
+    payload: EthioPayClientEventMap[K]
+  ): void {
+    this.listeners.get(event)?.forEach((fn) => {
+      try {
+        fn(payload);
+      } catch {
+        // Isolate listener errors from SDK execution
+      }
+    });
+  }
+
+  private async requestJson<T>(
+    path: string,
+    init: RequestInit,
+    externalSignal?: AbortSignal
+  ): Promise<T> {
+    const url = `${this.baseUrl}${path.startsWith('/') ? path : `/${path}`}`;
+    let lastError: EthioPayClientError | undefined;
+
+    for (let attempt = 0; attempt <= this.maxRetries; attempt++) {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(new Error('Request timed out')), this.timeoutMs);
+      const onExternalAbort = () => controller.abort(externalSignal?.reason);
+      externalSignal?.addEventListener('abort', onExternalAbort, { once: true });
+
+      try {
+        const response = await this.fetchImpl(url, {
+          ...init,
+          signal: controller.signal,
+          headers: {
+            'Content-Type': 'application/json',
+            ...this.headers,
+            ...(init.headers as Record<string, string> | undefined),
+          },
+        });
+
+        const data = (await response.json().catch(() => ({}))) as Record<string, unknown>;
+        if (!response.ok) {
+          const msg =
+            typeof data.message === 'string' ? data.message : `Request failed (${response.status})`;
+          const err = new EthioPayClientError(msg, 'SERVER_ERROR', response.status, data);
+          if (response.status >= 500 && attempt < this.maxRetries) {
+            lastError = err;
+            continue;
+          }
+          throw err;
+        }
+
+        return data as T;
+      } catch (err) {
+        if (err instanceof EthioPayClientError) {
+          throw err;
+        }
+        if (externalSignal?.aborted) {
+          throw new EthioPayClientError('Request cancelled', 'CANCELLED');
+        }
+        if (err instanceof Error && err.name === 'AbortError') {
+          lastError = new EthioPayClientError(
+            `Request timed out after ${this.timeoutMs}ms`,
+            'TIMEOUT'
+          );
+        } else {
+          lastError = new EthioPayClientError(
+            err instanceof Error ? err.message : 'Network error',
+            'NETWORK_ERROR'
+          );
+        }
+        if (attempt >= this.maxRetries) {
+          throw lastError;
+        }
+      } finally {
+        clearTimeout(timeoutId);
+        externalSignal?.removeEventListener('abort', onExternalAbort);
+      }
     }
 
-    return data as T;
+    throw lastError ?? new EthioPayClientError('Unknown client error', 'NETWORK_ERROR');
   }
 
   /**
-   * Initializes a checkout session through your backend and optionally redirects to checkoutUrl.
+   * Initializes a checkout session through your backend and presents it via modal, popup, or redirect.
    */
   public async checkout(request: ClientCheckoutRequest): Promise<ClientCheckoutSession> {
     if (!request.provider) {
-      throw new EthioPayClientError('Payment provider is required');
+      const err = new EthioPayClientError('Payment provider is required', 'VALIDATION_ERROR');
+      this.emit('checkout:error', { message: err.message, code: err.code });
+      throw err;
     }
     if (!Number.isFinite(request.amount) || request.amount <= 0) {
-      throw new EthioPayClientError('Amount must be a positive number');
+      const err = new EthioPayClientError('Amount must be a positive number', 'VALIDATION_ERROR');
+      this.emit('checkout:error', { message: err.message, code: err.code });
+      throw err;
     }
 
-    const session = await this.requestJson<ClientCheckoutSession>(this.checkoutPath, {
-      method: 'POST',
-      body: JSON.stringify(request),
+    this.emit('checkout:start', {
+      provider: request.provider,
+      amount: request.amount,
+      reference: request.reference,
     });
 
-    if (request.redirect && session.checkoutUrl && typeof window !== 'undefined') {
-      window.location.assign(session.checkoutUrl);
-    }
+    try {
+      const { signal, mode: requestedMode, redirect, ...payload } = request;
+      const session = await this.requestJson<ClientCheckoutSession>(
+        this.checkoutPath,
+        {
+          method: 'POST',
+          body: JSON.stringify(payload),
+        },
+        signal
+      );
 
-    return session;
+      this.emit('checkout:ready', session);
+
+      const mode = requestedMode ?? (redirect ? 'redirect' : undefined);
+      if (typeof window !== 'undefined' && session.checkoutUrl) {
+        if (mode === 'redirect') {
+          window.location.assign(session.checkoutUrl);
+        } else if (mode === 'popup') {
+          window.open(
+            session.checkoutUrl,
+            'ethio_pay_checkout',
+            'width=480,height=720,scrollbars=yes,resizable=yes'
+          );
+        } else if (mode === 'modal') {
+          openCheckoutModal({
+            session,
+            client: this,
+            onSuccess: (status) => this.emit('checkout:success', status),
+            onClose: () => this.emit('checkout:cancel', { reference: session.reference }),
+          });
+        }
+      }
+
+      return session;
+    } catch (err) {
+      const clientErr =
+        err instanceof EthioPayClientError
+          ? err
+          : new EthioPayClientError(
+              err instanceof Error ? err.message : 'Checkout initialization failed',
+              'NETWORK_ERROR'
+            );
+      this.emit('checkout:error', { message: clientErr.message, code: clientErr.code });
+      throw clientErr;
+    }
   }
 
   /**
    * Verifies a payment status through your backend.
    */
-  public async verify(provider: string, reference: string): Promise<ClientPaymentStatus> {
+  public async verify(
+    provider: string,
+    reference: string,
+    signal?: AbortSignal
+  ): Promise<ClientPaymentStatus> {
     if (!provider || !reference) {
-      throw new EthioPayClientError('Both provider and reference are required');
+      throw new EthioPayClientError(
+        'Both provider and reference are required',
+        'VALIDATION_ERROR'
+      );
     }
 
     const query = `provider=${encodeURIComponent(provider)}&reference=${encodeURIComponent(reference)}`;
-    return this.requestJson<ClientPaymentStatus>(`${this.verifyPath}?${query}`, {
-      method: 'GET',
-    });
+    return this.requestJson<ClientPaymentStatus>(
+      `${this.verifyPath}?${query}`,
+      { method: 'GET' },
+      signal
+    );
   }
 
   /**
@@ -123,15 +270,25 @@ export class EthioPayClient {
     const deadline = Date.now() + timeoutMs;
 
     while (true) {
-      const status = await this.verify(provider, reference);
+      if (options.signal?.aborted) {
+        throw new EthioPayClientError('Status polling cancelled', 'CANCELLED');
+      }
+
+      const status = await this.verify(provider, reference, options.signal);
       options.onTick?.(status);
 
       if (TERMINAL_STATES.has(status.status)) {
+        if (status.status === 'SUCCEEDED') {
+          this.emit('checkout:success', status);
+        }
         return status;
       }
 
       if (Date.now() >= deadline) {
-        throw new EthioPayClientError(`Payment status polling timed out after ${timeoutMs}ms`);
+        throw new EthioPayClientError(
+          `Payment status polling timed out after ${timeoutMs}ms`,
+          'TIMEOUT'
+        );
       }
 
       await new Promise((resolve) => setTimeout(resolve, intervalMs));
@@ -141,29 +298,44 @@ export class EthioPayClient {
   /**
    * Requests an OTP SMS dispatch through your backend.
    */
-  public async sendOtp(phoneNumber: string): Promise<SendOtpResponse> {
+  public async sendOtp(phoneNumber: string, signal?: AbortSignal): Promise<SendOtpResponse> {
     if (!phoneNumber.trim()) {
-      throw new EthioPayClientError('Phone number is required');
+      throw new EthioPayClientError('Phone number is required', 'VALIDATION_ERROR');
     }
 
-    return this.requestJson<SendOtpResponse>(this.otpSendPath, {
-      method: 'POST',
-      body: JSON.stringify({ phoneNumber: phoneNumber.trim() }),
-    });
+    const res = await this.requestJson<SendOtpResponse>(
+      this.otpSendPath,
+      {
+        method: 'POST',
+        body: JSON.stringify({ phoneNumber: phoneNumber.trim() }),
+      },
+      signal
+    );
+    this.emit('otp:sent', res);
+    return res;
   }
 
   /**
    * Verifies a user-submitted OTP code through your backend.
    */
-  public async verifyOtp(phoneNumber: string, code: string): Promise<VerifyOtpResponse> {
+  public async verifyOtp(
+    phoneNumber: string,
+    code: string,
+    signal?: AbortSignal
+  ): Promise<VerifyOtpResponse> {
     if (!phoneNumber.trim() || !code.trim()) {
-      throw new EthioPayClientError('Phone number and OTP code are required');
+      throw new EthioPayClientError('Phone number and OTP code are required', 'VALIDATION_ERROR');
     }
 
-    return this.requestJson<VerifyOtpResponse>(this.otpVerifyPath, {
-      method: 'POST',
-      body: JSON.stringify({ phoneNumber: phoneNumber.trim(), code: code.trim() }),
-    });
+    const res = await this.requestJson<VerifyOtpResponse>(
+      this.otpVerifyPath,
+      {
+        method: 'POST',
+        body: JSON.stringify({ phoneNumber: phoneNumber.trim(), code: code.trim() }),
+      },
+      signal
+    );
+    this.emit('otp:verified', res);
+    return res;
   }
 }
-

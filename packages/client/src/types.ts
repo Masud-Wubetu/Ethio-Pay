@@ -8,11 +8,21 @@ export type EthiopianProviderId =
 
 export type PaymentState = 'PENDING' | 'SUCCEEDED' | 'FAILED' | 'EXPIRED' | 'CANCELLED';
 
+export type CheckoutMode = 'modal' | 'popup' | 'redirect';
+
+export type EthioPayClientErrorCode =
+  | 'VALIDATION_ERROR'
+  | 'NETWORK_ERROR'
+  | 'TIMEOUT'
+  | 'CANCELLED'
+  | 'SERVER_ERROR';
+
 export interface ProviderMetadata {
   id: EthiopianProviderId;
   name: string;
   subtitle: string;
   accentColor: string;
+  badge: string;
 }
 
 export interface ClientCustomerInfo {
@@ -31,9 +41,17 @@ export interface ClientCheckoutRequest {
   customer?: ClientCustomerInfo;
   metadata?: Record<string, unknown>;
   /**
-   * When true and running in a browser, automatically navigates to `checkoutUrl`.
+   * How checkout should be presented in the browser:
+   * - 'modal': Embedded Stripe-style Checkout Sheet with iframe + live status polling
+   * - 'popup': Centered browser popup window + live status polling
+   * - 'redirect': Full-page navigation to checkoutUrl
+   */
+  mode?: CheckoutMode;
+  /**
+   * Shorthand for mode: 'redirect' (kept for backwards compatibility).
    */
   redirect?: boolean;
+  signal?: AbortSignal;
 }
 
 export interface ClientCheckoutSession {
@@ -57,6 +75,7 @@ export interface ClientPaymentStatus {
 export interface PollStatusOptions {
   intervalMs?: number;
   timeoutMs?: number;
+  signal?: AbortSignal;
   onTick?: (status: ClientPaymentStatus) => void;
 }
 
@@ -73,6 +92,16 @@ export interface VerifyOtpResponse {
   message?: string;
 }
 
+export type EthioPayClientEventMap = {
+  'checkout:start': { provider: string; amount: number; reference?: string };
+  'checkout:ready': ClientCheckoutSession;
+  'checkout:success': ClientPaymentStatus;
+  'checkout:error': { message: string; code: EthioPayClientErrorCode };
+  'checkout:cancel': { reference?: string };
+  'otp:sent': SendOtpResponse;
+  'otp:verified': VerifyOtpResponse;
+};
+
 export interface EthioPayClientOptions {
   /**
    * Base URL for your backend API (e.g. '/api' or 'https://api.myapp.com/api').
@@ -83,12 +112,34 @@ export interface EthioPayClientOptions {
   otpSendPath?: string;
   otpVerifyPath?: string;
   headers?: Record<string, string>;
+  timeoutMs?: number;
+  maxRetries?: number;
   fetchImpl?: typeof fetch;
+}
+
+export interface CheckoutModalOptions {
+  session: ClientCheckoutSession;
+  client: {
+    pollStatus: (
+      provider: string,
+      reference: string,
+      options?: PollStatusOptions
+    ) => Promise<ClientPaymentStatus>;
+  };
+  theme?: 'dark' | 'light';
+  onSuccess?: (status: ClientPaymentStatus) => void;
+  onError?: (error: Error) => void;
+  onClose?: () => void;
 }
 
 export interface RenderPaymentWidgetOptions {
   client: {
     checkout: (req: ClientCheckoutRequest) => Promise<ClientCheckoutSession>;
+    pollStatus?: (
+      provider: string,
+      reference: string,
+      options?: PollStatusOptions
+    ) => Promise<ClientPaymentStatus>;
   };
   amount: number;
   currency?: string;
@@ -98,9 +149,15 @@ export interface RenderPaymentWidgetOptions {
   providers?: EthiopianProviderId[];
   defaultProvider?: EthiopianProviderId;
   fallbackProviders?: string[];
+  /**
+   * Checkout presentation mode. Defaults to 'modal' (embedded Stripe-style Checkout Sheet).
+   */
+  mode?: CheckoutMode;
   redirect?: boolean;
+  theme?: 'dark' | 'light';
+  collectPhone?: boolean;
   buttonLabel?: string;
-  onSuccess?: (session: ClientCheckoutSession) => void;
+  onSuccess?: (result: ClientCheckoutSession | ClientPaymentStatus) => void;
   onError?: (error: Error) => void;
+  onCancel?: () => void;
 }
-

@@ -7,7 +7,7 @@ import {
 } from './index.js';
 
 describe('@ethio-pay/client', () => {
-  it('initializes checkout session via backend API', async () => {
+  it('initializes checkout session via backend API and emits lifecycle events', async () => {
     const fetchMock = vi.fn().mockResolvedValue(
       new Response(
         JSON.stringify({
@@ -26,6 +26,10 @@ describe('@ethio-pay/client', () => {
       fetchImpl: fetchMock as unknown as typeof fetch,
     });
 
+    const events: string[] = [];
+    client.on('checkout:start', (p) => events.push(`start:${p.provider}`));
+    client.on('checkout:ready', (s) => events.push(`ready:${s.reference}`));
+
     const session = await client.checkout({
       provider: 'telebirr',
       amount: 350,
@@ -33,6 +37,7 @@ describe('@ethio-pay/client', () => {
     });
 
     expect(session.checkoutUrl).toBe('https://checkout.example.com/ORD-123');
+    expect(events).toEqual(['start:telebirr', 'ready:ORD-123']);
     expect(fetchMock).toHaveBeenCalledWith(
       'https://merchant.example.com/api/checkout',
       expect.objectContaining({
@@ -45,28 +50,35 @@ describe('@ethio-pay/client', () => {
     );
   });
 
-  it('throws EthioPayClientError on invalid request or HTTP error', async () => {
-    const fetchMock = vi.fn().mockResolvedValue(
-      new Response(JSON.stringify({ message: 'Gateway unavailable' }), {
-        status: 503,
-        headers: { 'Content-Type': 'application/json' },
-      })
-    );
+  it('retries transient 5xx failures and throws typed EthioPayClientError', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ message: 'Temporary outage' }), { status: 503 })
+      )
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ message: 'Gateway unavailable' }), { status: 503 })
+      );
 
     const client = new EthioPayClient({
       baseUrl: '/api',
+      maxRetries: 1,
       fetchImpl: fetchMock as unknown as typeof fetch,
     });
 
-    await expect(client.checkout({ provider: 'chapa', amount: 0 })).rejects.toThrow(
-      'Amount must be a positive number'
-    );
+    await expect(client.checkout({ provider: 'chapa', amount: 0 })).rejects.toMatchObject({
+      name: 'EthioPayClientError',
+      code: 'VALIDATION_ERROR',
+      message: 'Amount must be a positive number',
+    });
 
     await expect(client.checkout({ provider: 'chapa', amount: 100 })).rejects.toMatchObject({
       name: 'EthioPayClientError',
+      code: 'SERVER_ERROR',
       message: 'Gateway unavailable',
       status: 503,
     });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
   it('polls payment verification until a terminal state is reached', async () => {
@@ -151,4 +163,3 @@ describe('@ethio-pay/client', () => {
     expect(getProviderMetadata('unknown')).toBeUndefined();
   });
 });
-
