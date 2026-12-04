@@ -453,9 +453,20 @@
     }
 
     /* Code & Tables */
-    .prose p { color: var(--text-secondary); margin-bottom: 12px; }
-    .prose ul { margin: 8px 0 16px 20px; color: var(--text-secondary); }
-    .prose li { margin-bottom: 6px; }
+    .prose { font-size: 15px; line-height: 1.7; color: var(--text-secondary); }
+    .prose h3 { font-size: 18px; font-weight: 600; color: var(--text); margin: 28px 0 10px; letter-spacing: -0.01em; }
+    .prose p { color: var(--text-secondary); margin-bottom: 14px; }
+    .prose ul, .prose ol { margin: 8px 0 18px 22px; color: var(--text-secondary); }
+    .prose li { margin-bottom: 8px; }
+    .callout {
+      background: var(--accent-soft);
+      border-left: 3px solid var(--accent);
+      border-radius: 0 8px 8px 0;
+      padding: 14px 18px;
+      margin: 18px 0 22px;
+      font-size: 14px;
+      color: var(--text);
+    }
     code {
       font-family: 'JetBrains Mono', monospace;
       font-size: 12.5px;
@@ -612,12 +623,35 @@
           },
           quickstarts: {
             title: '5-Minute Quickstart',
-            desc: 'Install the server and browser SDKs and run your first multi-rail payment.',
+            desc: 'Install the server and browser SDKs, configure your environment variables, and run your first multi-rail payment end-to-end.',
             body: `
               <div class="prose">
-                <h3>1. Install Packages</h3>
-                <pre><code>npm install ethio-pay @ethio-pay/client</code></pre>
-                <h3>2. Initialize Server SDK</h3>
+                <p>Ethio-Pay splits cleanly into two packages: a <strong>Node.js Server SDK</strong> (<code>ethio-pay</code>) that holds your secret keys, signs Telebirr RSA payloads, and verifies webhooks, and a <strong>Browser Client SDK</strong> (<code>@ethio-pay/client</code>) that renders your checkout UI and polls payment status safely from the browser.</p>
+
+                <div class="callout">
+                  <strong>Security Rule:</strong> Never expose provider secret keys (<code>CHAPA_SECRET_KEY</code>, <code>TELEBIRR_PRIVATE_KEY</code>, <code>CBEBIRR_API_KEY</code>) in frontend code. Always initialize payment sessions on your backend and return only <code>checkoutUrl</code> and <code>reference</code> to the browser.
+                </div>
+
+                <h3>Step 1: Install Packages</h3>
+                <pre><code># Backend (Node.js >= 20, Express, Next.js Route Handlers)
+npm install ethio-pay
+
+# Frontend (React, Next.js 'use client', Vue, or Vanilla JS)
+npm install @ethio-pay/client</code></pre>
+
+                <h3>Step 2: Configure Environment Variables</h3>
+                <p>Copy <code>.env.example</code> to <code>.env</code>. During local development, point <code>baseUrl</code> to <code>http://localhost:4040</code> (the offline Ethio-Pay Sandbox). In production, leave <code>baseUrl</code> unset so every adapter automatically targets the official live gateway endpoints.</p>
+                <pre><code>CHAPA_SECRET_KEY=CHASECK_TEST-xxxxxxxxxxxx
+CHAPA_SECRET_HASH=your_chapa_webhook_secret
+
+TELEBIRR_APP_ID=your_app_id
+TELEBIRR_APP_KEY=your_app_key
+TELEBIRR_SHORT_CODE=10001
+TELEBIRR_PUBLIC_KEY="-----BEGIN PUBLIC KEY-----..."
+TELEBIRR_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----..."</code></pre>
+
+                <h3>Step 3: Initialize Server SDK &amp; Checkout Route</h3>
+                <p>Create a single <code>EthiopianPayments</code> instance and register the providers you want to support. You can also set <code>defaultFallbackProviders</code> so any transient 5xx outage automatically cascades to your backup rails.</p>
                 <pre><code>import { EthiopianPayments, ChapaAdapter, TelebirrAdapter } from 'ethio-pay';
 
 export const payments = new EthiopianPayments({
@@ -636,11 +670,23 @@ export const payments = new EthiopianPayments({
   ],
   defaultFallbackProviders: ['telebirr'],
 });</code></pre>
-                <h3>3. Mount Browser Checkout</h3>
+
+                <h3>Step 4: Mount the Browser Checkout Widget</h3>
+                <p>On the frontend, mount <code>renderPaymentWidget()</code> into any container element. When the customer selects a rail and clicks <strong>Pay</strong>, the widget calls your <code>POST /api/checkout</code> route, opens the embedded Checkout Modal, and polls <code>GET /api/verify</code> until the webhook confirms payment.</p>
                 <pre><code>import { EthioPayClient, renderPaymentWidget } from '@ethio-pay/client';
 
 const client = new EthioPayClient({ baseUrl: '/api' });
-renderPaymentWidget('#checkout', { client, amount: 350, currency: 'ETB', mode: 'modal' });</code></pre>
+
+renderPaymentWidget('#checkout', {
+  client,
+  amount: 350,
+  currency: 'ETB',
+  mode: 'modal',
+  collectPhone: true,
+  onSuccess: (status) => {
+    console.log('Payment confirmed:', status.reference);
+  },
+});</code></pre>
               </div>
             `,
           },
@@ -729,14 +775,25 @@ if (status.status === 'SUCCEEDED') {
             desc: 'Automatically cascade to backup gateways when a primary rail returns 5xx or times out.',
             body: `
               <div class="prose">
-                <p>Configure <code>defaultFallbackProviders</code> globally or pass <code>fallbackProviders</code> per checkout:</p>
+                <p>In Ethiopian digital commerce, individual bank rails or aggregators occasionally experience peak-hour congestion, timeouts, or <code>500</code>/<code>503</code> errors. Without failover, your customer sees a broken checkout screen and abandons their cart.</p>
+
+                <h3>How Cascading Failover Works</h3>
+                <ol>
+                  <li><code>payments.initialize()</code> first validates your request (amount &gt; 0, valid currency, valid reference). <strong>Validation errors fail fast</strong> and never trigger failover.</li>
+                  <li>If the primary provider throws a network timeout, connection failure, or HTTP <code>5xx</code> error, Ethio-Pay logs a warning and immediately attempts the next candidate in <code>fallbackProviders</code> (or <code>defaultFallbackProviders</code>).</li>
+                  <li>The returned <code>PaymentSession</code> includes the actual <code>provider</code> that succeeded, so your backend and webhook URLs stay 100% consistent.</li>
+                </ol>
+
                 <pre><code>const session = await payments.initialize({
   provider: 'chapa',
-  fallbackProviders: ['telebirr', 'arifpay'],
+  fallbackProviders: ['telebirr', 'arifpay', 'cbebirr'],
   amount: 500,
   currency: 'ETB',
-  reference: 'ORD-1001',
-});</code></pre>
+  reference: \`ORD-\${Date.now()}\`,
+});
+
+// Even if Chapa is down, session.provider will be 'telebirr'
+// and session.checkoutUrl will point to a working Telebirr checkout!</code></pre>
               </div>
             `,
           },
@@ -907,8 +964,19 @@ const ok = sms.verifyOtp('0911234567', userSubmittedCode); // uses crypto.timing
             desc: 'Verify every incoming webhook with constant-time HMAC-SHA256 or RSA-2048.',
             body: `
               <div class="prose">
-                <pre><code>payments.webhooks.verify('telebirr', rawBody, req.headers);
-const event = payments.webhooks.parse('telebirr', rawBody, req.headers);</code></pre>
+                <p>Webhooks are the source of truth for payment completion. Because anyone on the internet can send a POST request to your webhook URL, you must verify the cryptographic signature against the <strong>raw, unparsed request body</strong> before fulfilling any order.</p>
+                <ul>
+                  <li><strong>Chapa, CBE Birr, ArifPay, SantimPay, Awash Birr:</strong> Verified using <code>HMAC-SHA256</code> with <code>crypto.timingSafeEqual</code> to prevent timing side-channel attacks.</li>
+                  <li><strong>Telebirr:</strong> Verified using <code>RSA-SHA256</code> against Telebirr's official public key and canonical payload string.</li>
+                </ul>
+                <pre><code>// Important: pass the raw string body (e.g. express.text({ type: '*/*' }) or await req.text())
+payments.webhooks.verify('telebirr', rawBody, req.headers);
+
+// Parse into a normalized PaymentEvent across all 6 providers
+const event = payments.webhooks.parse('telebirr', rawBody, req.headers);
+if (event.type === 'payment.succeeded') {
+  console.log(\`Order \${event.reference} paid: \${event.amount} \${event.currency}\`);
+}</code></pre>
               </div>
             `,
           },
