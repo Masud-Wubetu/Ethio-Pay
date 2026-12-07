@@ -5,6 +5,7 @@ export default [
   {
     ignores: [
       '**/dist/**',
+      '**/.next/**',
       '**/node_modules/**',
       '**/.turbo/**',
       '**/coverage/**',
