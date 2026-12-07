@@ -9,7 +9,10 @@ import {
   AwashBirrAdapter,
 } from 'ethio-pay';
 
-export const SANDBOX_URL = process.env.SANDBOX_URL || 'http://localhost:4040';
+export const USE_LIVE_PROVIDERS = process.env.USE_LIVE_PROVIDERS === 'true';
+export const SANDBOX_URL = USE_LIVE_PROVIDERS
+  ? undefined
+  : process.env.SANDBOX_URL || 'http://localhost:4040';
 
 const merchantKeys = crypto.generateKeyPairSync('rsa', {
   modulusLength: 2048,
@@ -26,7 +29,7 @@ const fallbackGatewayKeys = crypto.generateKeyPairSync('rsa', {
 let cachedTelebirrPublicKey: string | null = null;
 
 export async function getPaymentsSdk(): Promise<EthiopianPayments> {
-  if (!cachedTelebirrPublicKey && !process.env.TELEBIRR_PUBLIC_KEY) {
+  if (SANDBOX_URL && !cachedTelebirrPublicKey && !process.env.TELEBIRR_PUBLIC_KEY) {
     try {
       const res = await fetch(`${SANDBOX_URL}/api/telebirr/public-key`);
       if (res.ok) {
@@ -39,7 +42,7 @@ export async function getPaymentsSdk(): Promise<EthiopianPayments> {
   }
 
   return new EthiopianPayments({
-    environment: 'sandbox',
+    environment: USE_LIVE_PROVIDERS ? 'production' : 'sandbox',
     providers: [
       new ChapaAdapter({
         secretKey: process.env.CHAPA_SECRET_KEY || 'CHASECK_TEST-12345',
