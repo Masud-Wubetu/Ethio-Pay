@@ -810,21 +810,22 @@ export class SandboxServer {
   <style>
     * { box-sizing: border-box; }
     body {
-      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-      background: #0b0f19;
-      color: #f8fafc;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: #f8fafc;
+      color: #0f172a;
       min-height: 100vh;
       margin: 0;
       display: flex;
       flex-direction: column;
     }
     .test-banner {
-      background: #f59e0b;
-      color: #000;
+      background: #fef3c7;
+      color: #92400e;
+      border-bottom: 1px solid #fde68a;
       font-size: 12px;
-      font-weight: 800;
+      font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.06em;
       text-align: center;
       padding: 8px 16px;
     }
@@ -836,13 +837,13 @@ export class SandboxServer {
       padding: 24px;
     }
     .card {
-      background: #151d30;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 24px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 18px;
       padding: 32px;
       width: 100%;
       max-width: 460px;
-      box-shadow: 0 30px 60px -12px rgba(0, 0, 0, 0.6);
+      box-shadow: 0 20px 40px -15px rgba(15, 23, 42, 0.1);
     }
     .brand-row {
       display: flex;
@@ -850,21 +851,21 @@ export class SandboxServer {
       align-items: center;
       margin-bottom: 24px;
     }
-    .brand-name { font-size: 22px; font-weight: 800; color: ${brandColor}; letter-spacing: -0.02em; }
-    .amount-box { text-align: center; background: rgba(10, 16, 28, 0.6); border-radius: 16px; padding: 20px; margin-bottom: 24px; border: 1px solid rgba(255, 255, 255, 0.05); }
-    .amount-val { font-size: 38px; font-weight: 800; color: #ffffff; }
+    .brand-name { font-size: 20px; font-weight: 800; color: ${brandColor}; letter-spacing: -0.02em; }
+    .amount-box { text-align: center; background: #f8fafc; border-radius: 14px; padding: 20px; margin-bottom: 24px; border: 1px solid #e2e8f0; }
+    .amount-val { font-size: 38px; font-weight: 800; color: #0f172a; }
     .amount-cur { font-size: 16px; color: ${brandColor}; font-weight: 700; margin-left: 4px; }
-    .ref-code { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #94a3b8; margin-top: 6px; }
+    .ref-code { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #64748b; margin-top: 6px; }
 
     .form-group { margin-bottom: 16px; }
-    .form-label { display: block; font-size: 13px; font-weight: 600; color: #cbd5e1; margin-bottom: 6px; }
+    .form-label { display: block; font-size: 13px; font-weight: 600; color: #334155; margin-bottom: 6px; }
     .form-input {
       width: 100%;
       padding: 12px 14px;
-      background: #090d16;
-      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
       border-radius: 10px;
-      color: white;
+      color: #0f172a;
       font-size: 14px;
       font-family: inherit;
     }
@@ -872,57 +873,59 @@ export class SandboxServer {
 
     .test-helper {
       font-size: 12px;
-      color: ${brandColor};
-      background: rgba(56, 189, 248, 0.1);
-      border: 1px dashed rgba(56, 189, 248, 0.3);
+      color: #0f172a;
+      background: #ecfdf5;
+      border: 1px dashed #10b981;
       border-radius: 8px;
-      padding: 8px 12px;
+      padding: 10px 12px;
       margin-bottom: 20px;
       cursor: pointer;
       display: flex;
       justify-content: space-between;
       align-items: center;
     }
-    .test-helper:hover { background: rgba(56, 189, 248, 0.2); }
+    .test-helper:hover { background: #d1fae5; }
 
     .btn-pay {
       width: 100%;
-      padding: 16px;
+      padding: 15px;
       border: none;
-      border-radius: 12px;
+      border-radius: 10px;
       background: ${gradientBtn};
       color: white;
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 700;
       cursor: pointer;
-      box-shadow: 0 6px 20px rgba(0, 114, 206, 0.3);
+      box-shadow: 0 8px 20px -6px rgba(15, 23, 42, 0.25);
       transition: all 0.2s;
     }
     .btn-pay:hover { opacity: 0.95; transform: translateY(-1px); }
-    .btn-cancel { width: 100%; background: transparent; border: none; color: #94a3b8; padding: 12px; font-size: 13px; font-weight: 600; cursor: pointer; margin-top: 8px; }
-    .btn-cancel:hover { color: white; }
+    .btn-cancel { width: 100%; background: transparent; border: none; color: #64748b; padding: 12px; font-size: 13px; font-weight: 600; cursor: pointer; margin-top: 8px; }
+    .btn-cancel:hover { color: #0f172a; }
 
     /* PIN Modal */
     .modal-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(0,0,0,0.8);
-      backdrop-filter: blur(8px);
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(6px);
       display: none;
       justify-content: center;
       align-items: center;
       z-index: 100;
     }
     .modal-card {
-      background: #1e293b;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 20px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 18px;
       padding: 32px;
       width: 100%;
       max-width: 380px;
       text-align: center;
+      color: #0f172a;
+      box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.25);
     }
-    .pin-input { font-size: 28px; letter-spacing: 12px; text-align: center; width: 180px; padding: 10px; background: #0f172a; border: 1px solid ${brandColor}; border-radius: 10px; color: white; margin: 20px 0; }
+    .pin-input { font-size: 28px; letter-spacing: 12px; text-align: center; width: 180px; padding: 10px; background: #f8fafc; border: 1px solid ${brandColor}; border-radius: 10px; color: #0f172a; margin: 20px 0; }
   </style>
 </head>
 <body>

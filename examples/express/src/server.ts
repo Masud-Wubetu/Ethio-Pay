@@ -350,22 +350,34 @@ app.get('/client-demo', (_req: Request, res: Response) => {
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <title>@ethio-pay/client — Live Browser SDK Demo</title>
         <style>
-          body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #f8fafc; min-height: 100vh; margin: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; }
-          .wrap { width: 100%; max-width: 460px; }
-          .badge { display: inline-block; background: rgba(56, 189, 248, 0.15); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.3); padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; margin-bottom: 12px; }
-          h1 { margin: 0 0 8px 0; font-size: 24px; }
-          p { margin: 0 0 20px 0; color: #94a3b8; font-size: 14px; line-height: 1.5; }
-          .back { margin-top: 16px; display: inline-block; color: #94a3b8; font-size: 13px; text-decoration: none; }
-          .back:hover { color: #fff; }
+          * { box-sizing: border-box; margin: 0; padding: 0; }
+          body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background: #f8fafc; color: #0f172a; min-height: 100vh; }
+          .topbar { background: #ffffff; border-bottom: 1px solid #e2e8f0; height: 64px; padding: 0 28px; display: flex; align-items: center; justify-content: space-between; }
+          .brand { font-size: 18px; font-weight: 800; color: #00b84c; text-decoration: none; }
+          .nav { display: flex; gap: 16px; align-items: center; }
+          .nav a { font-size: 13.5px; font-weight: 500; color: #475569; text-decoration: none; padding: 6px 10px; border-radius: 6px; }
+          .nav a:hover { background: #f1f5f9; color: #0f172a; }
+          .main { max-width: 500px; margin: 56px auto; padding: 0 20px; }
+          .badge { display: inline-block; background: #ecfdf5; color: #009e40; border: 1px solid #a7f3d0; padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; margin-bottom: 12px; }
+          h1 { margin: 0 0 8px 0; font-size: 26px; font-weight: 800; letter-spacing: -0.02em; }
+          p { margin: 0 0 22px 0; color: #475569; font-size: 14.5px; line-height: 1.55; }
         </style>
       </head>
       <body>
-        <div class="wrap">
+        <header class="topbar">
+          <a class="brand" href="/">ethio-pay</a>
+          <nav class="nav">
+            <a href="/">Storefront</a>
+            <a href="/client-demo" style="color:#009e40;font-weight:700;">Client SDK</a>
+            <a href="${SANDBOX_URL}">Sandbox</a>
+            <a href="/docs">Docs</a>
+          </nav>
+        </header>
+        <div class="main">
           <div class="badge">@ethio-pay/client v1.0.0</div>
           <h1>Live Client SDK Widget</h1>
-          <p>Mounted directly in the browser using <code>EthioPayClient</code> and <code>renderPaymentWidget()</code>.</p>
+          <p>Mounted directly in the browser using <code>EthioPayClient</code> and <code>renderPaymentWidget()</code> with embedded Checkout Modal.</p>
           <div id="ethio-pay-widget"></div>
-          <a class="back" href="/">← Back to Full Storefront Demo</a>
         </div>
         <script type="module">
           import { EthioPayClient, renderPaymentWidget } from '/client-sdk.js';
@@ -376,7 +388,7 @@ app.get('/client-demo', (_req: Request, res: Response) => {
             client,
             amount: 350,
             currency: 'ETB',
-            theme: 'dark',
+            theme: 'light',
             mode: 'modal',
             collectPhone: true,
             customer: {
@@ -405,17 +417,17 @@ app.get('/success', (_req: Request, res: Response) => {
         <title>Payment Successful - Ethio-Pay</title>
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <style>
-          body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #0f172a; color: #f8fafc; display: flex; align-items: center; justify-content: center; height: 100vh; margin: 0; }
-          .card { background: #1e293b; padding: 2.5rem; border-radius: 1rem; border: 1px solid #334155; text-align: center; max-width: 420px; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5); }
-          .icon { font-size: 3.5rem; margin-bottom: 1rem; }
-          h1 { margin: 0 0 0.5rem 0; font-size: 1.5rem; color: #22c55e; }
-          p { color: #94a3b8; font-size: 0.95rem; line-height: 1.5; }
-          a { display: inline-block; margin-top: 1.5rem; padding: 0.75rem 1.5rem; background: #2563eb; color: #fff; text-decoration: none; border-radius: 0.5rem; font-weight: 600; }
+          body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f8fafc; color: #0f172a; display: flex; align-items: center; justify-content: center; height: 100vh; margin: 0; }
+          .card { background: #ffffff; padding: 2.5rem; border-radius: 1rem; border: 1px solid #e2e8f0; text-align: center; max-width: 420px; box-shadow: 0 20px 35px -15px rgba(15, 23, 42, 0.12); }
+          .icon { width: 56px; height: 56px; border-radius: 999px; background: #ecfdf5; color: #00b84c; display: inline-flex; align-items: center; justify-content: center; font-size: 28px; margin-bottom: 1rem; }
+          h1 { margin: 0 0 0.5rem 0; font-size: 1.5rem; color: #0f172a; }
+          p { color: #475569; font-size: 0.95rem; line-height: 1.5; }
+          a { display: inline-block; margin-top: 1.5rem; padding: 0.75rem 1.5rem; background: #00b84c; color: #fff; text-decoration: none; border-radius: 0.5rem; font-weight: 600; }
         </style>
       </head>
       <body>
         <div class="card">
-          <div class="icon">🎉</div>
+          <div class="icon">✓</div>
           <h1>Payment Successful!</h1>
           <p>Your order has been verified and fulfilled. Thank you for using Ethio-Pay!</p>
           <a href="/">← Return to Store Demo</a>
@@ -439,33 +451,46 @@ app.get('/', (_req: Request, res: Response) => {
         <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
         <style>
           :root {
-            --primary: #2563eb;
-            --bg: #070a12;
-            --card-bg: rgba(18, 25, 41, 0.85);
-            --border: rgba(255, 255, 255, 0.08);
-            --text: #f8fafc;
-            --muted: #94a3b8;
+            --primary: #00b84c;
+            --primary-dark: #009e40;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --border: #e2e8f0;
+            --text: #0f172a;
+            --muted: #64748b;
           }
           * { box-sizing: border-box; margin: 0; padding: 0; }
           body {
-            font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-            background: radial-gradient(circle at 50% 0%, #151d30 0%, #070a12 100%);
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background: var(--bg);
             color: var(--text);
             min-height: 100vh;
-            padding: 40px 20px;
-            display: flex;
-            justify-content: center;
           }
+          .topbar {
+            background: #ffffff;
+            border-bottom: 1px solid var(--border);
+            height: 64px;
+            padding: 0 28px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+          }
+          .topbar-brand { font-size: 18px; font-weight: 800; color: var(--primary); text-decoration: none; }
+          .topbar-nav { display: flex; gap: 16px; align-items: center; }
+          .topbar-nav a { font-size: 13.5px; font-weight: 500; color: #475569; text-decoration: none; padding: 6px 10px; border-radius: 6px; }
+          .topbar-nav a:hover { background: #f1f5f9; color: var(--text); }
           .store-wrapper {
             width: 100%;
-            max-width: 900px;
+            max-width: 960px;
+            margin: 36px auto;
+            padding: 0 20px;
           }
           .store-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 32px;
-            padding-bottom: 20px;
+            margin-bottom: 28px;
+            padding-bottom: 18px;
             border-bottom: 1px solid var(--border);
           }
           .brand-box {
@@ -477,27 +502,26 @@ app.get('/', (_req: Request, res: Response) => {
             width: 44px;
             height: 44px;
             border-radius: 12px;
-            background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
+            background: #fef3c7;
             display: flex;
             align-items: center;
             justify-content: center;
             font-size: 22px;
-            box-shadow: 0 4px 14px rgba(217, 119, 6, 0.4);
           }
           .brand-name {
             font-size: 20px;
             font-weight: 800;
-            color: #fff;
+            color: var(--text);
             letter-spacing: -0.02em;
           }
           .brand-sub {
-            font-size: 12px;
+            font-size: 12.5px;
             color: var(--muted);
           }
           .sandbox-pill {
-            background: rgba(56, 189, 248, 0.1);
-            border: 1px solid rgba(56, 189, 248, 0.25);
-            color: #38bdf8;
+            background: #ecfdf5;
+            border: 1px solid #a7f3d0;
+            color: var(--primary-dark);
             font-size: 12px;
             font-weight: 700;
             padding: 6px 14px;
@@ -509,130 +533,97 @@ app.get('/', (_req: Request, res: Response) => {
           .store-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 32px;
+            gap: 28px;
           }
           .card {
             background: var(--card-bg);
-            backdrop-filter: blur(20px);
             border: 1px solid var(--border);
-            border-radius: 24px;
-            padding: 32px;
-            box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.6);
+            border-radius: 16px;
+            padding: 28px;
+            box-shadow: 0 12px 30px -15px rgba(15, 23, 42, 0.08);
           }
           .section-title {
             font-size: 16px;
             font-weight: 800;
-            color: #fff;
-            margin-bottom: 20px;
+            color: var(--text);
+            margin-bottom: 18px;
             display: flex;
             align-items: center;
             gap: 8px;
           }
           .product-card {
-            background: rgba(10, 15, 26, 0.6);
+            background: var(--bg);
             border: 1px solid var(--border);
-            border-radius: 18px;
-            padding: 20px;
+            border-radius: 14px;
+            padding: 18px;
             display: flex;
             gap: 16px;
             align-items: center;
-            margin-bottom: 20px;
+            margin-bottom: 18px;
           }
           .product-img {
-            width: 70px;
-            height: 70px;
-            border-radius: 14px;
-            background: linear-gradient(135deg, #78350f 0%, #451a03 100%);
+            width: 64px;
+            height: 64px;
+            border-radius: 12px;
+            background: #fef3c7;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 32px;
+            font-size: 28px;
           }
-          .product-title {
-            font-size: 15px;
-            font-weight: 700;
-            color: #fff;
-          }
-          .product-desc {
-            font-size: 12px;
-            color: var(--muted);
-            margin-top: 3px;
-          }
-          .product-price {
-            font-size: 18px;
-            font-weight: 800;
-            color: #34d399;
-            margin-top: 6px;
-          }
+          .product-title { font-size: 15px; font-weight: 700; color: var(--text); }
+          .product-desc { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+          .product-price { font-size: 17px; font-weight: 800; color: var(--primary-dark); margin-top: 6px; }
 
-          /* Provider Selector Cards */
           .provider-grid {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
-            gap: 12px;
-            margin-bottom: 24px;
+            gap: 10px;
+            margin-bottom: 20px;
           }
           .provider-card {
-            background: #090e1a;
+            background: #ffffff;
             border: 2px solid var(--border);
-            border-radius: 14px;
-            padding: 14px 10px;
+            border-radius: 12px;
+            padding: 12px 10px;
             text-align: center;
             cursor: pointer;
-            transition: all 0.2s;
+            transition: all 0.15s;
           }
-          .provider-card:hover {
-            border-color: rgba(255, 255, 255, 0.2);
-            transform: translateY(-2px);
-          }
+          .provider-card:hover { border-color: #cbd5e1; }
           .provider-card.selected {
-            border-color: #38bdf8;
-            background: rgba(56, 189, 248, 0.08);
-            box-shadow: 0 0 15px rgba(56, 189, 248, 0.2);
+            border-color: var(--primary);
+            background: #ecfdf5;
           }
-          .provider-name {
-            font-size: 14px;
-            font-weight: 700;
-            margin-bottom: 3px;
-          }
-          .provider-tag {
-            font-size: 10px;
-            color: var(--muted);
-          }
+          .provider-name { font-size: 13.5px; font-weight: 700; color: var(--text); margin-bottom: 2px; }
+          .provider-tag { font-size: 10.5px; color: var(--muted); }
 
-          .field-group {
-            margin-bottom: 16px;
-          }
+          .field-group { margin-bottom: 14px; }
           .field-label {
             display: block;
             font-size: 12px;
             font-weight: 600;
-            color: var(--muted);
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
+            color: #334155;
             margin-bottom: 6px;
           }
           .field-input {
             width: 100%;
-            background: #090e1a;
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            padding: 12px 14px;
-            color: #fff;
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            padding: 11px 13px;
+            color: var(--text);
             font-size: 14px;
             font-family: inherit;
           }
-          .field-input:focus {
-            outline: none;
-            border-color: #38bdf8;
-          }
+          .field-input:focus { outline: none; border-color: var(--primary); }
 
           .order-summary {
-            background: rgba(10, 15, 26, 0.6);
+            background: var(--bg);
             border: 1px solid var(--border);
-            border-radius: 16px;
-            padding: 18px;
-            margin-bottom: 24px;
+            border-radius: 14px;
+            padding: 16px;
+            margin-bottom: 18px;
           }
           .summary-row {
             display: flex;
@@ -644,33 +635,38 @@ app.get('/', (_req: Request, res: Response) => {
           .summary-total {
             display: flex;
             justify-content: space-between;
-            font-size: 18px;
+            font-size: 17px;
             font-weight: 800;
-            color: #fff;
+            color: var(--text);
             padding-top: 10px;
             border-top: 1px dashed var(--border);
           }
 
           .btn-checkout {
             width: 100%;
-            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+            background: var(--primary);
             border: none;
-            border-radius: 14px;
-            padding: 16px;
-            font-size: 16px;
+            border-radius: 10px;
+            padding: 15px;
+            font-size: 15px;
             font-weight: 700;
-            color: #fff;
+            color: #ffffff;
             cursor: pointer;
-            box-shadow: 0 8px 24px -4px rgba(37, 99, 235, 0.4);
-            transition: all 0.2s;
+            transition: background 0.15s;
           }
-          .btn-checkout:hover {
-            opacity: 0.94;
-            transform: translateY(-1px);
-          }
+          .btn-checkout:hover { background: var(--primary-dark); }
         </style>
       </head>
       <body>
+        <header class="topbar">
+          <a class="topbar-brand" href="/">ethio-pay</a>
+          <nav class="topbar-nav">
+            <a href="/" style="color:#009e40;font-weight:700;">Storefront</a>
+            <a href="/client-demo">Client SDK</a>
+            <a href="${SANDBOX_URL}">Sandbox</a>
+            <a href="/docs">Docs</a>
+          </nav>
+        </header>
         <div class="store-wrapper">
           <div class="store-header">
             <div class="brand-box">
@@ -705,15 +701,15 @@ app.get('/', (_req: Request, res: Response) => {
                 </div>
                 <div class="summary-row">
                   <span>Shipping (Addis Ababa)</span>
-                  <span style="color:#34d399;">Free</span>
+                  <span style="color:#009e40;font-weight:600;">Free</span>
                 </div>
                 <div class="summary-total">
                   <span>Total Amount</span>
-                  <span style="color:#34d399;">350.00 ETB</span>
+                  <span style="color:#009e40;">350.00 ETB</span>
                 </div>
               </div>
 
-              <div style="font-size: 12px; color: var(--muted); line-height: 1.5; background: rgba(10, 15, 26, 0.5); padding: 14px; border-radius: 12px; border: 1px solid var(--border);">
+              <div style="font-size: 12.5px; color: var(--muted); line-height: 1.55; background: #f8fafc; padding: 14px; border-radius: 12px; border: 1px solid var(--border);">
                 🔒 <strong>Zero-Downtime Guarantee:</strong> Powered by Ethio-Pay automated gateway failover. If a bank rail is experiencing network downtime, your checkout seamlessly cascades to backup rails.
               </div>
             </div>
