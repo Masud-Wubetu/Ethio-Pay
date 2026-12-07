@@ -352,15 +352,19 @@ app.get('/client-demo', (_req: Request, res: Response) => {
         <style>
           * { box-sizing: border-box; margin: 0; padding: 0; }
           body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background: #f8fafc; color: #0f172a; min-height: 100vh; }
-          .topbar { background: #ffffff; border-bottom: 1px solid #e2e8f0; height: 64px; padding: 0 28px; display: flex; align-items: center; justify-content: space-between; }
+          .topbar { background: #ffffff; border-bottom: 1px solid #e2e8f0; height: 64px; padding: 0 48px; display: flex; align-items: center; justify-content: space-between; }
           .brand { font-size: 18px; font-weight: 800; color: #00b84c; text-decoration: none; }
           .nav { display: flex; gap: 16px; align-items: center; }
           .nav a { font-size: 13.5px; font-weight: 500; color: #475569; text-decoration: none; padding: 6px 10px; border-radius: 6px; }
           .nav a:hover { background: #f1f5f9; color: #0f172a; }
-          .main { max-width: 500px; margin: 56px auto; padding: 0 20px; }
+          .main { width: 100%; max-width: 1320px; margin: 48px auto; padding: 0 48px; display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: start; }
           .badge { display: inline-block; background: #ecfdf5; color: #009e40; border: 1px solid #a7f3d0; padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; margin-bottom: 12px; }
-          h1 { margin: 0 0 8px 0; font-size: 26px; font-weight: 800; letter-spacing: -0.02em; }
+          h1 { margin: 0 0 8px 0; font-size: 28px; font-weight: 800; letter-spacing: -0.02em; }
           p { margin: 0 0 22px 0; color: #475569; font-size: 14.5px; line-height: 1.55; }
+          .sdk-log { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 24px; }
+          .sdk-log h3 { font-size: 15px; font-weight: 700; margin-bottom: 10px; }
+          .sdk-log pre { background: #0f172a; color: #e2e8f0; padding: 14px; border-radius: 10px; font-size: 12px; overflow-x: auto; }
+          @media (max-width: 900px) { .main { grid-template-columns: 1fr; padding: 0 20px; } }
         </style>
       </head>
       <body>
@@ -374,15 +378,41 @@ app.get('/client-demo', (_req: Request, res: Response) => {
           </nav>
         </header>
         <div class="main">
-          <div class="badge">@ethio-pay/client v1.0.0</div>
-          <h1>Live Client SDK Widget</h1>
-          <p>Mounted directly in the browser using <code>EthioPayClient</code> and <code>renderPaymentWidget()</code> with embedded Checkout Modal.</p>
-          <div id="ethio-pay-widget"></div>
+          <div>
+            <div class="badge">@ethio-pay/client v1.0.0</div>
+            <h1>Live Client SDK Widget</h1>
+            <p>Mounted directly in the browser using <code>EthioPayClient</code> and <code>renderPaymentWidget()</code> with embedded Checkout Modal.</p>
+            <div id="ethio-pay-widget"></div>
+          </div>
+          <div class="sdk-log">
+            <h3>Integration Snippet &amp; Live Events</h3>
+            <pre>import { EthioPayClient, renderPaymentWidget } from '@ethio-pay/client';
+
+const client = new EthioPayClient({ baseUrl: '/api' });
+renderPaymentWidget('#ethio-pay-widget', {
+  client,
+  amount: 350,
+  currency: 'ETB',
+  theme: 'light',
+  mode: 'modal',
+  collectPhone: true,
+});</pre>
+            <div id="sdk-events" style="margin-top:14px;font-family:monospace;font-size:12px;color:#475569;">Waiting for checkout interaction...</div>
+          </div>
         </div>
         <script type="module">
           import { EthioPayClient, renderPaymentWidget } from '/client-sdk.js';
 
           const client = new EthioPayClient({ baseUrl: '/api' });
+          const eventsEl = document.getElementById('sdk-events');
+          const logEvt = (label, data) => {
+            if (!eventsEl) return;
+            eventsEl.innerHTML = '<div>[' + new Date().toLocaleTimeString() + '] <strong>' + label + '</strong> ' + JSON.stringify(data) + '</div>' + eventsEl.innerHTML;
+          };
+          client.on('checkout:start', (d) => logEvt('checkout:start', d));
+          client.on('checkout:ready', (d) => logEvt('checkout:ready', d));
+          client.on('checkout:success', (d) => logEvt('checkout:success', d));
+          client.on('checkout:error', (d) => logEvt('checkout:error', d));
 
           renderPaymentWidget('#ethio-pay-widget', {
             client,
@@ -470,7 +500,7 @@ app.get('/', (_req: Request, res: Response) => {
             background: #ffffff;
             border-bottom: 1px solid var(--border);
             height: 64px;
-            padding: 0 28px;
+            padding: 0 48px;
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -481,9 +511,9 @@ app.get('/', (_req: Request, res: Response) => {
           .topbar-nav a:hover { background: #f1f5f9; color: var(--text); }
           .store-wrapper {
             width: 100%;
-            max-width: 960px;
+            max-width: 1320px;
             margin: 36px auto;
-            padding: 0 20px;
+            padding: 0 48px;
           }
           .store-header {
             display: flex;

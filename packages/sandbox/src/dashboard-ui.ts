@@ -64,10 +64,11 @@ export function renderSandboxDashboardHtml(ctx: DashboardRenderContext): string 
       border-bottom: 1px solid var(--border);
     }
     .nav-inner {
-      max-width: 1240px;
+      width: 100%;
+      max-width: 1480px;
       margin: 0 auto;
       height: 72px;
-      padding: 0 28px;
+      padding: 0 48px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -273,12 +274,13 @@ export function renderSandboxDashboardHtml(ctx: DashboardRenderContext): string 
 
     /* Hero Section ("TEST YOUR CUSTOMER FLOW.") */
     .hero {
-      max-width: 1120px;
+      width: 100%;
+      max-width: 1480px;
       margin: 0 auto;
-      padding: 72px 28px 64px;
+      padding: 72px 48px 64px;
       display: grid;
       grid-template-columns: 1fr 1.25fr;
-      gap: 56px;
+      gap: 64px;
       align-items: center;
     }
     .hero-title {
@@ -395,10 +397,11 @@ export function renderSandboxDashboardHtml(ctx: DashboardRenderContext): string 
     .workbench {
       background: var(--bg-soft);
       border-top: 1px solid var(--border);
-      padding: 56px 28px 80px;
+      padding: 48px 48px 80px;
     }
     .workbench-inner {
-      max-width: 1120px;
+      width: 100%;
+      max-width: 1480px;
       margin: 0 auto;
     }
     .metrics-row {
@@ -513,9 +516,10 @@ export function renderSandboxDashboardHtml(ctx: DashboardRenderContext): string 
 
     /* Multi-Section Landing Content (Chapa-style scroll depth) */
     .section-band {
-      max-width: 1120px;
+      width: 100%;
+      max-width: 1480px;
       margin: 0 auto;
-      padding: 72px 28px;
+      padding: 72px 48px;
       border-top: 1px solid var(--border);
     }
     .section-eyebrow {
@@ -598,9 +602,10 @@ export function renderSandboxDashboardHtml(ctx: DashboardRenderContext): string 
       box-shadow: 0 20px 40px -15px rgba(15, 23, 42, 0.2);
     }
     .cta-banner {
-      max-width: 1120px;
+      width: 100%;
+      max-width: 1480px;
       margin: 0 auto 72px;
-      padding: 48px 40px;
+      padding: 48px 48px;
       background: linear-gradient(135deg, #052e16 0%, #0f172a 100%);
       border-radius: 20px;
       color: #ffffff;
@@ -617,15 +622,18 @@ export function renderSandboxDashboardHtml(ctx: DashboardRenderContext): string 
     .footer {
       background: var(--navy);
       color: #cbd5e1;
-      padding: 64px 28px 48px;
+      padding: 64px 48px 48px;
     }
     .footer-inner {
-      max-width: 1120px;
+      width: 100%;
+      max-width: 1480px;
       margin: 0 auto;
       display: grid;
       grid-template-columns: 1.5fr repeat(4, 1fr);
       gap: 32px;
     }
+    .view-panel { display: none; }
+    .view-panel.active { display: block; }
     .footer-brand {
       font-size: 20px;
       font-weight: 800;
@@ -774,14 +782,17 @@ export function renderSandboxDashboardHtml(ctx: DashboardRenderContext): string 
         </div>
 
         <div class="nav-item">
-          <a class="nav-trigger" href="#security-lab">Security Lab</a>
+          <a class="nav-trigger" href="#workbench" onclick="showView('workbench');return false;">Orders &amp; Logs</a>
         </div>
         <div class="nav-item">
-          <a class="nav-trigger" href="http://localhost:3000/docs">Pricing &amp; Docs</a>
+          <a class="nav-trigger" href="#security-lab" onclick="showView('workbench','security-lab');return false;">Security Lab</a>
+        </div>
+        <div class="nav-item">
+          <a class="nav-trigger" href="http://localhost:3000/docs">Docs</a>
         </div>
       </div>
 
-      <a class="brand-center" href="/">ethio-pay</a>
+      <a class="brand-center" href="/" onclick="showView('home');return false;">ethio-pay</a>
 
       <div class="nav-right">
         <a class="btn-ghost" href="http://localhost:3000">Storefront</a>
@@ -790,6 +801,7 @@ export function renderSandboxDashboardHtml(ctx: DashboardRenderContext): string 
     </div>
   </header>
 
+  <div id="view-home" class="view-panel active">
   <section class="hero" id="hero-launcher">
     <div>
       <h1 class="hero-title">Test Your<br />Customer<br />Flow.</h1>
@@ -896,6 +908,21 @@ await sms.sendOtp('0911234567', { length: 6 });</pre>
     </div>
   </section>
 
+  <div style="padding: 56px 48px 0;">
+    <div class="cta-banner">
+      <div>
+        <h2>Ready to build with Ethio-Pay?</h2>
+        <p>Install <code>ethio-pay</code> on your backend and <code>@ethio-pay/client</code> in your browser app, or open the Workbench to inspect webhooks &amp; test attacks.</p>
+      </div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;">
+        <button class="btn-cta" type="button" onclick="showView('workbench')">Open Webhook Workbench</button>
+        <a class="btn-ghost" style="background:rgba(255,255,255,0.1);color:#fff;" href="http://localhost:3000/docs">Read Docs ↗</a>
+      </div>
+    </div>
+  </div>
+  </div>
+
+  <div id="view-workbench" class="view-panel">
   <section class="workbench" id="workbench">
     <div class="workbench-inner">
       <div class="metrics-row">
@@ -1023,18 +1050,6 @@ await sms.sendOtp('0911234567', { length: 6 });</pre>
       </div>
     </div>
   </section>
-
-  <div style="padding: 56px 28px 0;">
-    <div class="cta-banner">
-      <div>
-        <h2>Ready to build with Ethio-Pay?</h2>
-        <p>Install <code>ethio-pay</code> on your backend and <code>@ethio-pay/client</code> in your browser app, or explore the interactive storefront and docs.</p>
-      </div>
-      <div style="display:flex;gap:12px;flex-wrap:wrap;">
-        <a class="btn-cta" href="http://localhost:3000/docs">Read Documentation</a>
-        <a class="btn-ghost" style="background:rgba(255,255,255,0.1);color:#fff;" href="http://localhost:3000/client-demo">Try Client SDK ↗</a>
-      </div>
-    </div>
   </div>
 
   <footer class="footer">
@@ -1074,6 +1089,19 @@ await sms.sendOtp('0911234567', { length: 6 });</pre>
   </footer>
 
   <script>
+    function showView(viewId, scrollTargetId) {
+      document.querySelectorAll('.view-panel').forEach((el) => el.classList.remove('active'));
+      const target = document.getElementById('view-' + viewId);
+      if (target) target.classList.add('active');
+      if (scrollTargetId) {
+        setTimeout(() => {
+          document.getElementById(scrollTargetId)?.scrollIntoView({ behavior: 'smooth' });
+        }, 50);
+      } else {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
     async function launchProvider(provider) {
       document.getElementById('hero-provider').value = provider;
       await launchQuickCheckout();
